@@ -30,37 +30,35 @@ class TicTacToe:
         
     def onClick(self, row, col):
         btn = self.buttons[row][col]
-        if btn["text"] == " ":
-            btn["text"] = self.currentPlayer
-            
-            if self.checkWinner():
-                messagebox.showinfo("Game Over", f"Player {self.currentPlayer} wins!")
-                self.resetGame()
-            elif self.checkDraw():
-                messagebox.showinfo("Game Over", "It's a draw!")
-                self.resetGame()
-            else:
-                self.currentPlayer = "O" if self.currentPlayer == "X" else "X"
-                if self.currentPlayer == "X":
-                    btn.config(text="X",fg="blue")
-                else:
-                    btn.config(text="O",fg="red")
-                
-                
+        color = "blue" if self.currentPlayer == "X" else "red"
+        btn.config(text=self.currentPlayer, fg=color)
+        
+        winningCells = self.checkWinner()
+        if winningCells:
+            self.highlightWinner(winningCells)
+            messagebox.showinfo("Game Over", f"Player {self.currentPlayer} wins!")
+            self.resetGame()
+        elif self.checkDraw():
+            messagebox.showinfo("Game Over", "It's a draw!")
+            self.resetGame()
+        else:
+            self.currentPlayer = "O" if self.currentPlayer == "X" else "X"
+
     def checkWinner(self):
         buttons = self.buttons
         # Check rows and columns
         for i in range(3):
             if buttons[i][0]["text"] == buttons[i][1]["text"] == buttons[i][2]["text"] != " ":
-                return True
+                return [(i,0),(i,1),(i,2)]
             if buttons[0][i]["text"] == buttons[1][i]["text"] == buttons[2][i]["text"] != " ":
-                return True
+                return [(0,i),(1,i),(2,i)]
         # Check diagonals
         if buttons[0][0]["text"] == buttons[1][1]["text"] == buttons[2][2]["text"] != " ":
-            return True
+            return [(0,0),(1,1),(2,2)]
         if buttons[0][2]["text"] == buttons[1][1]["text"] == buttons[2][0]["text"] != " ":
-            return True
-        return False
+            return [(0,2),(1,1),(2,0)]
+        
+        return None
     
     def checkDraw(self):
         for row in range(3):
@@ -73,11 +71,14 @@ class TicTacToe:
         self.currentPlayer = "X"
         for row in range(3):
             for col in range(3):
-                self.buttons[row][col]["text"] = " "
-                self.buttons[row][col]["state"] = "normal"
+                btn = self.buttons[row][col]
+                btn.config(text=" ",state="normal",bg="lightgrey")
         for row in self.buttons:
             for btn in row:
-                btn.config(text=" ",state="normal")
+                btn.config(text=" ", state="normal", bg="lightgrey")
 
+    def highlightWinner(self, winningCells):
+        for r, c in winningCells:
+            self.buttons[r][c].config(bg="lightgreen")
 
 if __name__ == "__main__":    TicTacToe()
